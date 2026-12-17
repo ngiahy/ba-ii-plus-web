@@ -2,5 +2,5 @@
 export default {
   kho: "https://github.com/ngiahy/ba-ii-plus-web",
   trang: "https://ngiahy.github.io/ba-ii-plus-web/",
-  gopY: "",
+  gopY: "https://ba2-gop-y.pages.dev/api/gop-y",
 };

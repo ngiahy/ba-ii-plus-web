@@ -23,17 +23,17 @@ Miễn phí, không đăng nhập, không quảng cáo. Thấy hữu ích thì c
 
 - Máy giả lập viết theo sách hướng dẫn của hãng. Các ví dụ có đáp số in trong sách đó được chạy lại trong `test/may.mjs`. Từng ô tính được của mọi bảng còn được so với công thức viết riêng trong `test/doi-chieu.mjs`, kể cả các góc ít dùng: trả đầu kỳ, lãi suất âm, cuối tháng, năm nhuận, năm khấu hao cuối.
 - Mỗi lần dựng trang, mọi dạng bài được bấm lại từ đầu ở cả hai kiểu Chn và AOS, trên máy sạch và máy còn số cũ, rồi so với một công thức viết riêng. Một dạng sai là không dựng được trang.
-- Các bài **chưa được so với máy thật**. Máy thật của bạn ra số khác thì báo giúp ở [Issues](https://github.com/ngiahy/ba-ii-plus-web/issues).
+- Các bài **chưa được so với máy thật**. Máy thật của bạn ra số khác thì bấm «Góp ý» trong trang, chọn «Máy thật ra số khác».
 - Nội dung và mã soạn có dùng AI, vẫn có thể còn chỗ sai.
 - Trang này để tập bấm, không thay được máy thật trong phòng thi.
 
 ## Riêng tư
 
-Không cookie, không theo dõi, không quảng cáo, không gửi dữ liệu nào đi. Trang đặt trên GitHub Pages: GitHub có nhật ký truy cập theo chính sách của họ.
+Không cookie, không theo dõi, không quảng cáo. Trang chỉ gửi dữ liệu đi khi bạn bấm «Gửi góp ý»: nội dung bạn ghi, tên bài, và trạng thái máy nếu bạn để chọn. Nơi nhận góp ý không lưu địa chỉ IP (xem [`gop-y/`](gop-y/)). Trang đặt trên GitHub Pages, nơi nhận góp ý đặt trên Cloudflare: hai bên đó có nhật ký truy cập theo chính sách của họ.
 
 ## Góp ý
 
-Mở một [Issue](https://github.com/ngiahy/ba-ii-plus-web/issues). Ô góp ý ngay trong trang, không cần tài khoản, đang được chuẩn bị.
+Cách nhanh nhất là nút «Góp ý» trong trang, không cần tài khoản. Có tài khoản GitHub thì mở Issue cũng được.
 
 ## Chạy trên máy bạn
 
