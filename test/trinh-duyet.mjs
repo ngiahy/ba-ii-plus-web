@@ -20,8 +20,8 @@ const CHO = 25000; // chờ một lượt gửi: dài hơn 15 giây, lúc trang 
 const MON = ["bat-dau", "quant", "econ", "fsa", "corp", "equity", "fixed", "deriv", "alts", "port"];
 
 // ---- máy chủ trang + nơi nhận góp ý (hai cổng: khác nguồn như thật)
-const { db, DB } = d1();
-let hong = "", ip = "203.0.113.1", luotGui = 0, dauGui = {};
+const { db, DB } = d1(), GIO = Date.now(); // đồng hồ của nơi nhận đứng yên: loạt gửi dồn dập không rơi vào lúc sang khung 10 phút mới
+let tha = () => {}, hong = "", ip = "203.0.113.1", luotGui = 0, dauGui = {};
 const nghe = (f) => new Promise((r) => { const s = http.createServer(f); s.listen(0, "127.0.0.1", () => r(s)); });
 let html = "";
 const sTrang = await nghe((q, r) => { if (q.url.split("?")[0] === "/ba-ii-plus-web/") { r.writeHead(200, { "content-type": "text/html; charset=utf-8" }); r.end(html); } else { r.writeHead(404); r.end("khong co"); } });
@@ -29,8 +29,8 @@ const NGUON = `http://127.0.0.1:${sTrang.address().port}`, TRANG = `${NGUON}/ba-
 const sGop = await nghe(async (q, r) => {
   luotGui++; dauGui = q.headers; const than = []; for await (const c of q) than.push(c);
   if (hong === "dut") return q.socket.destroy();
-  if (hong === "cham") await new Promise((x) => setTimeout(x, 900)); // máy chủ trả lời chậm
-  const t = await nhan({ request: new Request(`http://127.0.0.1${q.url}`, { method: q.method, headers: { ...q.headers, "cf-connecting-ip": ip }, ...(q.method === "POST" ? { body: Buffer.concat(than) } : {}) }), env: { DB, GOC: NGUON } });
+  if (hong === "cham") await new Promise((x) => { tha = x; }); // máy chủ trả lời chậm: giữ tới khi bài thử cho đi
+  const t = await nhan({ request: new Request(`http://127.0.0.1${q.url}`, { method: q.method, headers: { ...q.headers, "cf-connecting-ip": ip }, ...(q.method === "POST" ? { body: Buffer.concat(than) } : {}) }), env: { DB, GOC: NGUON }, gio: GIO });
   r.writeHead(t.status, Object.fromEntries(t.headers)); const b = Buffer.from(await t.arrayBuffer());
   if (hong === "dut-sau") return q.socket.destroy(); // máy chủ đã lưu nhưng câu trả lời không tới nơi
   r.end(b);
@@ -49,9 +49,65 @@ const may = async (kieu, w, h, o = {}) => {
 const man = (p) => p.evaluate(() => document.querySelector("#doc").textContent);
 const tran = (p) => p.evaluate(() => { const W = document.documentElement.clientWidth, x = []; for (const e of document.querySelectorAll("body *")) { if (e.closest("#nav, .bai .pk, .an, .bay, dialog:not([open])")) continue; const b = e.getBoundingClientRect(); if (b.width && b.height && (b.right > W + 0.6 || b.left < -0.6)) x.push(`${e.tagName}.${e.className} ${Math.round(b.left)}..${Math.round(b.right)}`); } return { sw: document.documentElement.scrollWidth, W, x: x.slice(0, 4) }; });
 const bao = (p) => p.textContent("#gop-bao");
+/** giao diện đang hiện và nút đổi sáng / tối đang thấy */
+const mau = (p) => p.evaluate(() => {
+  const n = [...document.querySelectorAll("[data-mau]")].filter((e) => e.getBoundingClientRect().width), b = n[0]?.getBoundingClientRect() ?? {};
+  const chu = [...(n[0]?.children ?? [])].filter((e) => getComputedStyle(e).display !== "none").map((e) => e.textContent).join("|"), s = getComputedStyle(document.documentElement); let nho = null; try { nho = localStorage.getItem("ba2w.mau"); } catch { /* bị chặn */ }
+  return { nut: n.length, chu, toi: s.colorScheme === "dark", nen: getComputedStyle(document.body).backgroundColor, nho, gon: b.left >= 0 && b.right <= innerWidth + 0.5 && b.top >= 0 && b.bottom <= innerHeight + 0.5 && b.height >= 43.5 && b.height < 50 && [n[0], ...document.querySelectorAll(".duoi button")].every((e) => e.scrollWidth <= e.clientWidth) };
+});
+const dungMau = (g, toi) => g.nut === 1 && g.toi === toi && (toi ? /^☀️ Giao diện sáng$/i : /^🌙 Giao diện tối$/i).test(g.chu);
+
+// ---- nút sáng / tối: chưa bấm thì theo máy; bấm rồi thì nhớ, dù máy đặt ngược lại
+for (const [kieu, w, h, o] of [["webkit", 393, 745, { cham: 1, toi: 1 }], ["webkit", 375, 667, { cham: 1 }], ["chromium", 1280, 800, { toi: 1 }]]) {
+  const m = await may(kieu, w, h, o), { p, tag, cham } = m, toi = !!o.toi, NUT = "[data-mau]:visible", dat = (t) => p.emulateMedia({ colorScheme: t ? "dark" : "light" });
+  const bai = () => p.evaluate(() => [document.querySelector("#doc").textContent, document.querySelector("#bai").textContent, document.querySelector(".phims .ke")?.dataset.m].join("|")), cho = () => p.evaluate(() => [...document.querySelectorAll(".duoi button")].map((e) => Math.round(e.getBoundingClientRect().left * 10)).join());
+  await p.goto(TRANG); await p.waitForTimeout(200); const g0 = await mau(p); await dat(!toi); const g1 = await mau(p); await dat(toi);
+  ok(`${tag} S1. chưa bấm nút: theo máy, máy đổi thì trang và chữ trên nút đổi theo ngay`, dungMau(g0, toi) && dungMau(g1, !toi) && g0.nen !== g1.nen && g1.nho === null, JSON.stringify([g0, g1]));
+  for (let i = 0; i < 3; i++) await cham(".phims .ke"); const bai0 = await bai(), cho0 = await cho(); await cham(NUT); const g2 = await mau(p);
+  ok(`${tag} S2. bấm nút: đổi ngay, bài đang làm dở còn nguyên`, dungMau(g2, !toi) && g2.nen === g1.nen && g2.nho === (toi ? "light" : "dark") && (await bai()) === bai0, JSON.stringify(g2)); if (o.cham) ok(`${tag} S2b. các nút dưới đáy không nhích chỗ`, (await cho()) === cho0, `${cho0} → ${await cho()}`); await m.chup("8-doi-mau");
+  await p.reload(); await p.waitForTimeout(200); const g3 = await mau(p); ok(`${tag} S3. mở lại trang: giữ giao diện đã chọn dù máy đặt ngược lại`, dungMau(g3, !toi) && g3.nen === g1.nen, JSON.stringify(g3));
+  { const cu = html; html = cu.replace(/<script>(?!try)[\s\S]*?<\/script>/, ""); await p.reload(); const som = await p.evaluate(() => ({ toi: getComputedStyle(document.documentElement).colorScheme === "dark", maChinh: document.querySelector("#phims").children.length })); html = cu;
+    ok(`${tag} S4. giao diện đã chọn có ngay từ đầu, không đợi mã chính (không nháy màu cũ)`, som.toi === !toi && som.maChinh === 0, JSON.stringify(som)); }
+  await p.reload(); await p.waitForTimeout(200); await cham(NUT); const g4 = await mau(p); await dat(!toi); const g5 = await mau(p); await dat(toi); ok(`${tag} S5. bấm lần nữa: về giao diện đầu và giữ luôn, máy đổi cũng không đổi theo`, dungMau(g4, toi) && dungMau(g5, toi) && g4.nen === g0.nen && g4.nho === (toi ? "dark" : "light"), JSON.stringify([g4, g5]));
+  if (o.cham) {
+    await p.tap('.duoi [data-xem="cot"]'); await p.evaluate(() => scrollTo(0, 500)); await p.waitForTimeout(150); const y = await p.evaluate(() => scrollY); await p.tap(NUT); const g = await mau(p), y2 = await p.evaluate(() => scrollY);
+    ok(`${tag} S5b. đang đọc hướng dẫn mà đổi màu: đứng nguyên chỗ đang đọc`, dungMau(g, !toi) && y > 300 && y2 === y, `${y} → ${y2} ${JSON.stringify(g)}`);
+  }
+  if (!o.cham) {
+    await p.click('[data-lam="thoat"]'); await p.click(NUT); const a = await mau(p); await p.keyboard.type("12*4"); await p.keyboard.press("Enter"); const b = await mau(p);
+    ok(`${tag} S6. bấm chuột vào nút rồi gõ phép tính: Enter là dấu bằng, không đổi màu thêm lần nữa`, (await man(p)) === "48.0000" && a.toi === b.toi, `${await man(p)} ${a.toi} ${b.toi}`);
+    await p.focus(NUT); await p.keyboard.press("Enter"); ok(`${tag} S7. chỉ dùng bàn phím: Enter trên nút thì đổi, con trỏ còn ở nút`, (await mau(p)).toi === !b.toi && (await p.evaluate(() => document.activeElement.matches("[data-mau]"))) && (await man(p)) === "48.0000");
+  }
+  ok(`${tag} S8. không lỗi, không gọi ra ngoài`, !m.loi.length && !m.mang.length, m.loi.concat(m.mang).slice(0, 3).join(" | ")); await m.br.close();
+}
+{ // màu do bấm nút phải giống hệt màu theo máy (hai chỗ khai trong trang.css)
+  const m = await may("chromium", 1280, 800), { p } = m, bo = async (may, chon) => { await p.emulateMedia({ colorScheme: may }); return p.evaluate((chon) => { const g = document.documentElement; if (chon) g.dataset.theme = chon; else delete g.dataset.theme; const s = getComputedStyle(g), ten = [...document.styleSheets[0].cssRules].filter((r) => r.selectorText === ":root").flatMap((r) => [...r.style].filter((x) => x.startsWith("--"))); return [s.colorScheme, ...ten.map((t) => `${t}:${s.getPropertyValue(t).trim()}`)]; }, chon); };
+  await p.goto(TRANG); const toi = await bo("dark", ""), toiNut = await bo("light", "dark"), sang = await bo("light", ""), sangNut = await bo("dark", "light"), lech = (a, b) => a.filter((x, i) => x !== b[i]).join(" ");
+  ok("giao diện tối do bấm nút giống hệt tối theo máy, sáng cũng vậy", toi.length > 20 && toi[0] === "dark" && /light/.test(sang[0]) && !/dark/.test(sang[0]) && !lech(toi, toiNut) && !lech(sang, sangNut) && lech(toi, sang), `${lech(toi, toiNut)} / ${lech(sang, sangNut)}`); await m.br.close(); }
+for (const [kieu, ten, o, css] of [["chromium", "máy bật tương phản cao", { forcedColors: "active" }, ""], ["chromium", "tiện ích ép trang tối", {}, "html{color-scheme:dark !important}"], ["webkit", "tiện ích ép trang tối", {}, "html{color-scheme:dark !important}"]]) {
+  const m = await may(kieu, 1280, 800), { p } = m, chon = () => p.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem("ba2w.mau")].join()); await p.emulateMedia(o); await p.goto(TRANG); if (css) await p.addStyleTag({ content: css });
+  await p.click("[data-mau]:visible"); const a = await chon(); await p.click("[data-mau]:visible"); const b = await chon(); ok(`${kieu}: ${ten} thì nút vẫn đổi qua lại được`, a === "dark,dark" && b === "light,light", `${a} / ${b}`); await m.br.close(); }
+{ // trình duyệt tự nhuộm tối trang web: đã chọn sáng thì phải sáng thật. Đối chứng: bỏ «only» là bị nhuộm
+  const m = await may("chromium", 393, 745, { cham: 1, toi: 1 }), { p } = m, cdp = await m.ctx.newCDPSession(p), goc = () => p.screenshot({ clip: { x: 2, y: 2, width: 4, height: 4 } }); await p.goto(TRANG); await p.tap("[data-mau]:visible"); const that = await goc();
+  await cdp.send("Emulation.setAutoDarkModeOverride", { enabled: true }); await p.reload(); const ep = await goc(); await p.evaluate(() => { document.documentElement.style.colorScheme = "light"; }); const doiChung = await goc();
+  ok("trình duyệt tự nhuộm tối: đã chọn sáng thì vẫn sáng thật", that.equals(ep) && !that.equals(doiChung), `${that.equals(ep)} ${that.equals(doiChung)}`); await m.br.close(); }
+for (const w of [214, 250, 320, 375]) { // 214–250: iPhone phóng trang 150–175 %
+  const m = await may("webkit", w, 560, { cham: 1, toi: 1 }), { p } = m; await p.goto(TRANG);
+  const chu = await p.evaluate(() => [...document.querySelectorAll(".duoi button")].map((b) => { const q = [], t = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), r = b.getBoundingClientRect(); while (t.nextNode()) if (t.currentNode.textContent.trim() && !t.currentNode.parentNode.closest(".an")) { const g = document.createRange(); g.selectNodeContents(t.currentNode); q.push(...g.getClientRects()); } return { l: Math.min(...q.map((x) => x.left)), r: Math.max(...q.map((x) => x.right)), dong: new Set(q.map((x) => Math.round(x.top / 8))).size, trong: Math.min(...q.map((x) => x.top)) >= r.top && Math.max(...q.map((x) => x.bottom)) <= r.bottom }; }));
+  const khe = Math.min(...chu.slice(1).map((x, i) => x.l - chu[i].r)); ok(`webkit khung ${w}: chữ các nút dưới đáy không đè nhau${w >= 320 ? ", mỗi nút một dòng" : ""}`, chu.length === 4 && khe >= 4 && chu.every((x) => x.trong && x.l >= 0 && x.r <= w && (w < 320 || x.dong === 1)), JSON.stringify([khe, chu])); await m.br.close(); }
+for (const kieu of ["chromium", "webkit"]) { // PC: bấm chuột vào nút nào xong thì phím gõ tiếp là của máy tính, không phải bấm lại nút đó
+  const m = await may(kieu, 1280, 800), { p } = m, dongBai = p.locator("main details[data-ma] > summary"), mo = p.locator("main details[data-ma][open]"), go = async () => { await p.keyboard.type("12*4"); await p.keyboard.press("Enter"); return man(p); };
+  await p.goto(TRANG); await p.click('[data-lam="thoat"]'); await dongBai.nth(1).click(); const a = await go(); ok(`${kieu}: bấm chuột mở một dòng bài rồi gõ phép tính: Enter là dấu bằng, dòng đó vẫn mở`, a === "48.0000" && (await mo.count()) === 1, `${a} ${await mo.count()}`);
+  await mo.locator("[data-thu]").first().click(); const v0 = await p.textContent(".viec"); for (let i = 0; i < 4; i++) await p.keyboard.press("Space"); const v1 = await p.textContent(".viec"); ok(`${kieu}: bấm chuột «Bấm thử trên máy này» rồi phím cách: đi tiếp theo phím sáng, không về đầu bài`, v0.startsWith("Bước 1/") && v1.startsWith("Bước 2/"), `${v0} → ${v1}`);
+  await p.goto(TRANG); await p.click('[data-lam="thoat"]'); await p.click(".mo-nut [data-gop]"); const hop = await p.evaluate(() => document.querySelector("#gop").open); await p.click("#gop .dong-x"); await p.waitForFunction(() => !document.activeElement.closest("dialog"), null, { timeout: 3000 }).catch(() => {}); const b = await go(); ok(`${kieu}: đóng hộp góp ý rồi gõ phép tính: Enter là dấu bằng, hộp không mở lại`, hop && b === "48.0000" && !(await p.evaluate(() => document.querySelector("#gop").open)), `${hop} ${b}`);
+  await dongBai.nth(2).focus(); await p.keyboard.press("Enter"); ok(`${kieu}: chỉ dùng bàn phím: Enter mở dòng bài, con trỏ còn ở đó`, (await mo.count()) === 1 && (await p.evaluate(() => document.activeElement.tagName)) === "SUMMARY" && !m.loi.length, `${await mo.count()} ${m.loi.join()}`); await m.br.close(); }
+for (const kieu of ["webkit", "chromium"]) { // trình duyệt chặn lưu, hoặc chỗ lưu bị sửa bậy
+  let m = await may(kieu, 375, 667, { cham: 1 }), p = m.p; await p.addInitScript(() => Object.defineProperty(window, "localStorage", { configurable: true, get() { throw new Error("bị chặn"); } })); await p.goto(TRANG); await p.waitForTimeout(200);
+  const chan = await p.evaluate(() => { try { void window.localStorage; return false; } catch { return true; } }); await p.tap("[data-mau]:visible"); const g = await mau(p); ok(`${kieu}: trình duyệt chặn lưu thì nút vẫn đổi được, trang không lỗi`, chan && dungMau(g, true) && !m.loi.length, `${chan} ${JSON.stringify(g)} ${m.loi.join()}`); await m.br.close();
+  m = await may(kieu, 375, 667, { cham: 1 }); p = m.p; await p.goto(TRANG); await p.evaluate(() => localStorage.setItem("ba2w.mau", '"><b>x')); await p.reload(); await p.waitForTimeout(200); const h = await p.evaluate(() => document.documentElement.hasAttribute("data-theme")); ok(`${kieu}: giao diện lưu bị sửa bậy thì coi như chưa chọn`, !h && dungMau(await mau(p), false) && !m.loi.length, `${h} ${m.loi.join()}`); await m.br.close(); }
 
 let nguoiThu = 10;
-for (const [kieu, w, h, o] of [["webkit", 375, 667, { cham: 1 }], ["webkit", 393, 745, { cham: 1, toi: 1 }], ["webkit", 320, 568, { cham: 1 }], ["chromium", 1280, 800, {}], ["chromium", 1100, 760, { toi: 1 }], ["chromium", 1600, 900, {}], ["webkit", 1440, 820, {}]]) {
+for (const [kieu, w, h, o] of [["webkit", 375, 667, { cham: 1 }], ["webkit", 393, 745, { cham: 1, toi: 1 }], ["webkit", 320, 568, { cham: 1, toi: 1 }], ["chromium", 1280, 800, {}], ["chromium", 1100, 760, { toi: 1 }], ["chromium", 1600, 900, {}], ["webkit", 1440, 820, {}]]) {
   ip = `203.0.113.${nguoiThu++}`; hong = "";
   const m = await may(kieu, w, h, o), { p, tag, cham } = m, hep = w < 1000;
   await m.ctx.addCookies([{ name: "rieng", value: "1", url: NGUON }]);
@@ -59,6 +115,7 @@ for (const [kieu, w, h, o] of [["webkit", 375, 667, { cham: 1 }], ["webkit", 393
   ok(`${tag} 1. mở ra có bài đầu tiên, phím 2nd đang sáng`, (await p.textContent("#bai h2")).includes("Năm phím TVM") && (await p.getAttribute(".phims .ke", "data-m")) === "2nd");
   const k = await p.evaluate(() => { const d = document.querySelector(".duoi").getBoundingClientRect(), day = d.height ? d.top : innerHeight; const c = [...document.querySelectorAll(".phims button > span")].map((e) => e.getBoundingClientRect()); return { day, duoi: Math.max(...c.map((b) => b.bottom)), be: Math.min(...c.map((b) => Math.min(b.width, b.height))), lech: new Set(c.map((b) => Math.round(b.width))).size }; });
   ok(`${tag} 2. cả bàn phím nằm gọn trong một màn`, h < 600 ? true : k.duoi <= k.day + 0.5, JSON.stringify(k)); ok(`${tag} 2b. phím không bé hơn 22 px, cột đều nhau`, k.be >= 21.5 && k.lech <= 2, JSON.stringify(k));
+  const g = await mau(p); ok(`${tag} 2c. đúng một nút sáng / tối, ghi giao diện sẽ đổi sang, nằm gọn trong màn`, dungMau(g, !!o.toi) && g.gon && g.nho === null, JSON.stringify(g));
   for (let i = 0; i < 40 && (await p.$(".phims .ke")); i++) await cham(".phims .ke");
   ok(`${tag} 3. bấm hết bài đầu theo phím sáng: FV 7,969.2404, có lời đọc kết quả`, (await man(p)) === "FV= 7,969.2404" && (await p.textContent(".kq")).includes("7,969.24"), await man(p)); await m.chup("2-xong");
   await cham('[data-lam="ke"]'); ok(`${tag} 4. bài kế tiếp`, (await p.textContent("#bai h2")).includes("Bảng dòng tiền"));
@@ -78,7 +135,7 @@ for (const [kieu, w, h, o] of [["webkit", 375, 667, { cham: 1 }], ["webkit", 393
   for (const mon of MON) {
     await p.evaluate((x) => { location.hash = x; }, mon); await p.waitForTimeout(40);
     const so = await p.evaluate(() => { const d = [...document.querySelectorAll("main details")]; d.forEach((x) => { x.open = true; }); return d.length; });
-    await p.waitForFunction((so) => document.querySelectorAll("main .ruot").length >= so, so, { timeout: 8000 }).catch(() => {});
+    await p.waitForFunction((so) => document.querySelectorAll("main .ruot").length >= so, so, { timeout: CHO }).catch(() => {});
     const s = await p.evaluate(() => ({ ruot: document.querySelectorAll("main .ruot").length, man: [...document.querySelectorAll(".man-nho")].filter((e) => !e.textContent.trim()).length, ngoac: /\[\[|undefined|NaN|\{\d/.test(document.querySelector("main").textContent) }));
     ok(`${tag} 11. ${mon}: ${so} dạng đều mở được`, so > 0 && s.ruot === so && !s.man && !s.ngoac && (await p.getAttribute("#nav [aria-current]", "href")) === "#" + mon, JSON.stringify(s));
     r = await tran(p); ok(`${tag} 12. ${mon}: không tràn ngang`, r.sw <= r.W && !r.x.length, JSON.stringify(r));
@@ -181,7 +238,7 @@ for (const kieu of ["chromium", "webkit"]) {
   const moTu = async (ma) => { await p.evaluate((x) => { location.hash = x; }, ma.replace("/", "-")); await p.waitForTimeout(150); await p.tap(`main [data-gop="${ma}"]`); };
   const gui = async () => { await p.tap("#gop-gui"); await p.waitForFunction(() => /Chưa gửi được/.test(document.querySelector("#gop-bao").textContent), null, { timeout: CHO }).catch(() => {}); };
   await p.goto(TRANG); await p.waitForTimeout(200); await moTu("fixed-6/semi"); await p.fill("#gop-nd", "chữ gõ trước khi gửi"); hong = "cham"; await p.tap("#gop-gui"); await p.waitForTimeout(150);
-  const khoa = await p.evaluate(() => document.querySelector("#gop-nd").readOnly); await p.focus("#gop-nd"); await p.keyboard.type(" gõ thêm"); const giu = await p.inputValue("#gop-nd"); await xong(); hong = "";
+  const khoa = await p.evaluate(() => document.querySelector("#gop-nd").readOnly); await p.focus("#gop-nd"); await p.keyboard.type(" gõ thêm"); const giu = await p.inputValue("#gop-nd"); hong = ""; tha(); await xong();
   ok("đang gửi: ô chữ khoá lại, chữ gõ thêm không bị nuốt mất", khoa && giu === "chữ gõ trước khi gửi" && dong().at(-1).noi === giu, `${khoa} ${giu}`);
   await p.tap("#gop-nua"); await p.fill("#gop-nd", "cùng một lời cho hai bài"); ok("gửi xong: ô chữ mở lại", (await p.evaluate(() => !document.querySelector("#gop-nd").readOnly)) && (await p.isEnabled("#gop-gui")));
   const so = dong().length; hong = "dut-sau"; await gui(); hong = ""; await p.tap(".dong-x"); await moTu("equity-6/pref"); ok("đổi sang bài khác: nháp còn nguyên, ghi đúng bài mới", (await p.inputValue("#gop-nd")) === "cùng một lời cho hai bài" && (await p.isVisible("#gop-bai")));
@@ -191,7 +248,7 @@ for (const kieu of ["chromium", "webkit"]) {
 
 // ---- bản tự dựng không có nơi nhận góp ý: không còn nút góp ý nào, kể cả gõ #gop-y
 { const cu = html; html = dungTrang({ cauHinh: { kho: "https://github.com/x/y", trang: TRANG, gopY: "" } }).html; const m = await may("webkit", 375, 667, { cham: 1 }), { p } = m; await p.goto(TRANG + "#gop-y"); await p.waitForTimeout(250); await p.tap('.duoi [data-xem="cot"]'); await p.evaluate(() => { document.querySelector("main details").open = true; }); await p.waitForTimeout(150);
-  const r = await p.evaluate(() => ({ nut: [...document.querySelectorAll("[data-gop]")].filter((e) => e.getBoundingClientRect().width).length, mo: document.querySelector("#gop").open, rong: [...document.querySelectorAll(".duoi button")].reduce((t, e) => t + e.getBoundingClientRect().width, 0) })); ok("không có nơi nhận góp ý: các nút góp ý ẩn hết, hộp không mở", r.nut === 0 && !r.mo && !m.loi.length, JSON.stringify(r) + m.loi.join()); ok("không có nơi nhận góp ý: hai nút dưới đáy chia đều màn hình", Math.abs(r.rong - 375) < 2, String(r.rong));
+  const r = await p.evaluate(() => ({ nut: [...document.querySelectorAll("[data-gop]")].filter((e) => e.getBoundingClientRect().width).length, mo: document.querySelector("#gop").open, rong: [...document.querySelectorAll(".duoi button")].reduce((t, e) => t + e.getBoundingClientRect().width, 0) })); ok("không có nơi nhận góp ý: các nút góp ý ẩn hết, hộp không mở", r.nut === 0 && !r.mo && !m.loi.length, JSON.stringify(r) + m.loi.join()); ok("không có nơi nhận góp ý: các nút dưới đáy lấp vừa màn hình", Math.abs(r.rong - 375) < 2, String(r.rong));
   await p.fill("#tim", "zzzzqq"); await p.waitForFunction(() => /Không có dạng nào/.test(document.querySelector("main h2")?.textContent ?? ""), null, { timeout: 5000 }).catch(() => {}); const loi = await p.evaluate(() => document.querySelector("main").innerText); ok("không có nơi nhận góp ý: tìm không thấy thì cũng không mời góp ý", /Không có dạng nào/.test(loi) && !/góp ý|Báo thiếu/.test(loi), loi); await m.br.close(); html = cu; }
 
 if (!nhanh) {

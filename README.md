@@ -15,7 +15,7 @@ Miễn phí, không đăng nhập, không quảng cáo. Thấy hữu ích thì c
 - **Bấm theo phím sáng.** Chọn một dạng bài, phím cần bấm kế tiếp sáng lên. Bấm nhầm thì máy đứng yên và nói đang chờ phím nào.
 - **373 dạng bài** của 9 môn có tính toán, xếp theo module của đề cương 2027. Mỗi dạng có đề mẫu, từng bước bấm, màn hình sau mỗi bước, cách đọc kết quả và chỗ dễ sai.
 - **Tìm nhanh** bằng tiếng Anh hoặc tiếng Việt không dấu: `forward rate`, `co tuc uu dai`.
-- Dùng được trên điện thoại và PC. Trên PC gõ được bằng bàn phím.
+- Dùng được trên điện thoại và PC, có giao diện sáng và tối. Trên PC gõ được bằng bàn phím.
 
 <img src="anh/dien-thoai.png" width="300" alt="Trang trên điện thoại: phím cần bấm kế tiếp đang sáng">
 

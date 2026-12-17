@@ -13,6 +13,8 @@ const kho = {
   set: (k, v) => { try { if (v) localStorage.setItem("ba2w." + k, v); else localStorage.removeItem("ba2w." + k); } catch { /* trình duyệt chặn lưu: bỏ qua */ } },
 };
 const rong = matchMedia("(min-width: 1000px)");
+/** Sáng / tối: chưa chọn thì theo máy (CSS lo). Đã chọn thì nhớ trong trình duyệt; đoạn mã ở đầu khung.html áp lại trước khi trang hiện ra */
+function doiGiaoDien() { const g = document.documentElement, toi = g.dataset.theme ? g.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; g.dataset.theme = toi ? "light" : "dark"; kho.set("mau", g.dataset.theme); }
 
 // ---------------------------------------------------------------- phím
 const HINH = { "y^x": "yˣ", "e^x": "eˣ" };
@@ -301,11 +303,13 @@ $("#gop-f").addEventListener("submit", (e) => { if (e.submitter?.value === "dong
 chinh.addEventListener("toggle", (e) => { const d = e.target; if (d.matches?.("details[data-ma]") && d.open && !$(".ruot", d)) { d.insertAdjacentHTML("beforeend", ruot(d.dataset.ma)); chamDuoc(d, ".buoc > li"); dongBo(); } }, true);
 document.addEventListener("click", (e) => {
   const c = (s) => e.target.closest(s); let t;
+  if (e.detail && !gop.open) c("button, a, summary")?.blur(); // bấm chuột xong thì rời nút: Enter, phím cách kế tiếp là của máy tính, không phải bấm lại nút đó
   if ((t = c("[data-m]"))) return bam(t.dataset.m);
   if ((t = c("[data-p]"))) return chiPhim(t.dataset.p);
   if ((t = c("[data-lam]"))) return LAM[t.dataset.lam]();
   if ((t = c("[data-thu]"))) return moBai(t.dataset.thu);
   if ((t = c("[data-gop]"))) return moGop(t.dataset.gop, t.dataset.loai);
+  if (c("[data-mau]")) return doiGiaoDien();
   if ((t = c(".duoi [data-xem]"))) return xemPhan(t.dataset.xem);
   if ((t = c(".buoc > li"))) { const ma = t.parentNode.dataset.ma, n = Number(t.dataset.i) + 1; if (maBai !== ma) moBai(ma, { chuyen: false }); chay++; const ok = bai.toi(n); nhac(ok ? "" : "Màn hình ra khác bài. Bấm «Làm lại».", !ok); ve(); }
 });

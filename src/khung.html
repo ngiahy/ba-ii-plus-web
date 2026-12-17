@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="%CSP%">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>BA II Plus trên web: bấm máy từng phím cho CFA Level I</title>
 <meta name="description" content="Máy tính BA II Plus giả lập, bấm ngay trên web, kèm %TONG% dạng bài tính CFA Level I chỉ từng phím. Miễn phí, không cần đăng nhập.">
 <link rel="canonical" href="%TRANG%">
@@ -18,6 +19,7 @@
 <link rel="apple-touch-icon" href="bieu-tuong.png">
 <meta name="referrer" content="no-referrer">
 <style>/*CSS*/</style>
+<script>try{const m=localStorage.getItem("ba2w.mau");if(m==="light"||m==="dark")document.documentElement.dataset.theme=m}catch{}</script>
 </head>
 <body data-xem="may">
 <div class="trang">
@@ -37,7 +39,7 @@
       <h1>Máy BA II Plus, bấm ngay trên web</h1>
       <p id="gioi"></p>
       <p class="kho">Mã nguồn mở trên <a href="%KHO%" target="_blank" rel="noopener">GitHub</a>. Thấy hữu ích thì cho một ⭐.</p>
-      <div class="mo-nut"><button type="button" class="nut phu" data-gop="">Góp ý</button><a class="nut phu" href="%KHO%" target="_blank" rel="noopener">⭐ Cho sao trên GitHub</a></div>
+      <div class="mo-nut"><button type="button" class="nut phu" data-gop="">Góp ý</button><a class="nut phu" href="%KHO%" target="_blank" rel="noopener">⭐ Cho sao trên GitHub</a><button type="button" class="nut phu" data-mau=""><span class="khi-sang">🌙 Giao diện tối</span><span class="khi-toi">☀️ Giao diện sáng</span></button></div>
     </header>
     <div class="tim"><input id="tim" type="search" placeholder="Tìm dạng bài: YTM, EPS, WACC, forward rate…" aria-label="Tìm dạng bài" autocomplete="off" autocapitalize="off" spellcheck="false">
       <nav id="nav" aria-label="Chọn môn"></nav></div>
@@ -45,12 +47,12 @@
     <footer>
       <p>Đề mẫu và con số trong trang là tự đặt. Số viết kiểu Mỹ như trên máy và trong đề thi: 1,234.56.</p>
       <p>Miễn phí, mã nguồn mở. Nội dung và mã soạn có dùng AI. Mọi chuỗi phím đã chạy trên máy giả lập viết theo sách hướng dẫn của hãng, ở cả hai kiểu tính Chn và AOS, rồi so với công thức; vẫn có thể còn chỗ sai. Máy giả lập không thay được máy thật trong phòng thi.</p>
-      <!--CO-GOP--><p>Riêng tư: không cookie, không theo dõi. Môn đang xem và nháp góp ý chỉ nằm trong trình duyệt của bạn. Trang chỉ gửi đi một thứ, khi bạn bấm «Gửi góp ý»: nội dung bạn ghi, tên bài, trạng thái máy nếu bạn để chọn. Không lưu địa chỉ IP. Trang đặt trên GitHub Pages, nơi nhận góp ý đặt trên Cloudflare: hai bên đó có nhật ký truy cập theo chính sách của họ.</p><!--KHONG-GOP--><p>Riêng tư: không cookie, không theo dõi, không gửi dữ liệu nào đi. Môn đang xem chỉ nằm trong trình duyệt của bạn. Trang đặt trên GitHub Pages: GitHub có nhật ký truy cập theo chính sách của họ.</p><!--HET-->
+      <!--CO-GOP--><p>Riêng tư: không cookie, không theo dõi. Môn đang xem, giao diện bạn chọn và nháp góp ý chỉ nằm trong trình duyệt của bạn. Trang chỉ gửi đi một thứ, khi bạn bấm «Gửi góp ý»: nội dung bạn ghi, tên bài, trạng thái máy nếu bạn để chọn. Không lưu địa chỉ IP. Trang đặt trên GitHub Pages, nơi nhận góp ý đặt trên Cloudflare: hai bên đó có nhật ký truy cập theo chính sách của họ.</p><!--KHONG-GOP--><p>Riêng tư: không cookie, không theo dõi, không gửi dữ liệu nào đi. Môn đang xem và giao diện bạn chọn chỉ nằm trong trình duyệt của bạn. Trang đặt trên GitHub Pages: GitHub có nhật ký truy cập theo chính sách của họ.</p><!--HET-->
       <p lang="en">BA II Plus is a trademark of Texas Instruments Incorporated. CFA® and Chartered Financial Analyst® are registered trademarks owned by CFA Institute. This page is not affiliated with, sponsored by or approved by Texas Instruments or CFA Institute, and CFA Institute does not endorse, promote or warrant the accuracy or quality of its content.</p>
     </footer>
   </div>
 </div>
-<nav class="duoi" aria-label="Chuyển phần"><button type="button" data-xem="may">Máy tính</button><button type="button" data-xem="cot">Hướng dẫn</button><button type="button" data-gop="">Góp ý</button></nav>
+<nav class="duoi" aria-label="Chuyển phần"><button type="button" data-xem="may">Máy tính</button><button type="button" data-xem="cot">Hướng dẫn</button><button type="button" data-gop="">Góp ý</button><button type="button" data-mau=""><span class="khi-sang">🌙 <span class="an">Giao diện </span>Tối</span><span class="khi-toi">☀️ <span class="an">Giao diện </span>Sáng</span></button></nav>
 <dialog id="gop" aria-labelledby="gop-t"><form method="dialog" id="gop-f">
   <div class="gop-dau"><h2 id="gop-t">Góp ý</h2><button class="dong-x" value="dong" aria-label="Đóng">Đóng</button></div>
   <fieldset><legend>Bạn muốn báo gì?</legend><div class="loai" id="gop-loai"></div></fieldset>

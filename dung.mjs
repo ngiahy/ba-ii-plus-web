@@ -23,8 +23,9 @@ export function dungTrang({ cauHinh = cauHinhGoc, esbuild = createRequire(import
   const js = esbuild.buildSync({ entryPoints: [O("./src/trang.mjs")], bundle: true, minify: true, format: "iife", target: "es2021", charset: "utf8", legalComments: "none", write: false }).outputFiles[0].text.trim();
   const css = esbuild.transformSync(fs.readFileSync(O("./src/trang.css"), "utf8"), { loader: "css", minify: true, charset: "utf8" }).code.trim();
   if (/<\/script/i.test(js) || /<\/style/i.test(css)) throw new Error("mã có thẻ đóng script / style");
-  const csp = ["default-src 'none'", `script-src 'sha256-${createHash("sha256").update(js).digest("base64")}'`, "style-src 'unsafe-inline'", "img-src 'self' data:", `connect-src ${ch.gopY ? new URL(ch.gopY).origin : "'none'"}`, "base-uri 'none'", "form-action 'none'"].join("; ");
   let html = fs.readFileSync(O("./src/khung.html"), "utf8");
+  const bam = (s) => `'sha256-${createHash("sha256").update(s).digest("base64")}'`, dau = html.match(/<script>(.+?)<\/script>/)[1]; // đoạn ngắn trong <head>
+  const csp = ["default-src 'none'", `script-src ${bam(dau)} ${bam(js)}`, "style-src 'unsafe-inline'", "img-src 'self' data:", `connect-src ${ch.gopY ? new URL(ch.gopY).origin : "'none'"}`, "base-uri 'none'", "form-action 'none'"].join("; ");
   for (const [cho, chu] of [["%CSP%", esc(csp)], ["/*CSS*/", css], ["/*JS*/", js], ["/*DATA*/", JSON.stringify(D).replace(/</g, "\\u003c")]]) {
     if (html.split(cho).length !== 2) throw new Error(`khung.html phải có đúng một chỗ ${cho}`);
     html = html.replace(cho, () => chu);

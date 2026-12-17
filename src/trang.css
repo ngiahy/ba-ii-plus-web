@@ -1,11 +1,12 @@
 :root {
-  color-scheme: light;
+  color-scheme: light; color-scheme: only light; /* only: không cho trình duyệt tự nhuộm tối khi đã chọn sáng */
   --nen: #ffffff; --vung: #f1f4ec; --muc: #16190f; --mo: #555c4e; --ke: #d7ddcd; --nay: #fff2c4;
   --ban: #cbd6bd; --ban-muc: #171b10; --ban-mo: #454d39; --ban-o: #dfe7d4;
   --than: #24272b; --than-2: #17191c; --phim: #3a3e45; --phim-so: #565c66; --phim-muc: #ffffff; --vien: #0c0d0f;
   --vang: #ffc62f; --vang-muc: #1c1500;
   --lcd: #bfcbaf; --lcd-muc: #12160c;
   --link: #0b52ae; --do: #a32a10; --dung: #17602f;
+  --khi-sang: inline; --khi-toi: none; /* chữ trên nút sáng / tối */
   --chu: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --may: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
 }
@@ -15,6 +16,7 @@
     --nen: #12140f; --vung: #1c2018; --muc: #ecf0e3; --mo: #a8b09c; --ke: #343a2d; --nay: #3a3210;
     --ban: #2a3222; --ban-muc: #ecf0e3; --ban-mo: #b4bda6; --ban-o: #363f2c;
     --link: #9cc3ff; --do: #ff9c7d; --dung: #8fdca6;
+    --khi-sang: none; --khi-toi: inline;
   }
 }
 :root[data-theme="dark"] {
@@ -22,6 +24,7 @@
   --nen: #12140f; --vung: #1c2018; --muc: #ecf0e3; --mo: #a8b09c; --ke: #343a2d; --nay: #3a3210;
   --ban: #2a3222; --ban-muc: #ecf0e3; --ban-mo: #b4bda6; --ban-o: #363f2c;
   --link: #9cc3ff; --do: #ff9c7d; --dung: #8fdca6;
+  --khi-sang: none; --khi-toi: inline;
 }
 * { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 128px; }
@@ -33,6 +36,7 @@ a { color: var(--link); }
 h1, h2, h3, p, dl, dd, ul, ol, fieldset { margin: 0; padding: 0; border: 0; }
 ul, ol { list-style: none; }
 .an { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.khi-sang { display: var(--khi-sang); } .khi-toi { display: var(--khi-toi); }
 
 /* ---- bàn đặt máy. Điện thoại: bài ở trên, máy ở dưới, vừa một màn; màn rộng: bài bên trái, máy bên phải */
 .ban { background: var(--ban); color: var(--ban-muc); padding-bottom: 46px; }
@@ -178,9 +182,11 @@ footer { background: var(--vung); padding-block: 24px 32px; font-size: 14.5px; c
 footer p { max-width: 76ch; }
 
 /* ---- thanh dưới (điện thoại) */
-.duoi { position: fixed; inset: auto 0 0; z-index: 4; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--nen); border-top: 1px solid var(--ke); padding-bottom: env(safe-area-inset-bottom, 0px); }
-.khong-gop .duoi { grid-template-columns: repeat(2, 1fr); }
-.duoi button { min-height: 45px; border: 0; background: none; font-weight: 600; font-size: 15px; color: var(--mo); }
+.duoi { position: fixed; inset: auto 0 0; z-index: 4; display: grid; grid-template-columns: repeat(3, 1fr) auto; background: var(--nen); border-top: 1px solid var(--ke); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.khong-gop .duoi { grid-template-columns: repeat(2, 1fr) auto; }
+.duoi button { min-height: 45px; border: 0; padding: 0; background: none; font-weight: 600; font-size: 15px; color: var(--mo); }
+.duoi [data-mau] { width: 92px; border-left: 1px solid var(--ke); white-space: nowrap; } /* rộng cố định: đổi sáng / tối thì ba nút kia không nhích */
+@media (max-width: 359px) { .duoi button { font-size: 14px; } .duoi [data-mau] { width: 74px; } }
 .duoi button[aria-pressed="true"] { color: var(--muc); box-shadow: inset 0 3px 0 var(--muc); }
 body[data-xem="may"] .cot, body[data-xem="cot"] .ban { display: none; }
 body[data-xem="may"] { background: var(--ban); }
