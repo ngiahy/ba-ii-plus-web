@@ -1,0 +1,6 @@
+{
+  "name": "ba2-gop-y",
+  "private": true,
+  "type": "module",
+  "description": "Nơi nhận góp ý của BA II Plus trên web (Cloudflare Pages + D1). Tệp này phải có: wrangler lấy thư mục chứa nó làm gốc."
+}

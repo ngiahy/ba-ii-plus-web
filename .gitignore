@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.wrangler/
+# cấu hình riêng của từng người (có mã cơ sở dữ liệu)
+gop-y/wrangler.toml
+.dev.vars
+*.log

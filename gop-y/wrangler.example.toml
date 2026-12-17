@@ -1,0 +1,13 @@
+# Chép thành wrangler.toml rồi điền database_id (tệp wrangler.toml không đưa lên git).
+name = "ba2-gop-y"
+compatibility_date = "2026-09-01"
+pages_build_output_dir = "./public"
+
+[vars]
+# các địa chỉ trang được phép gửi góp ý, cách nhau dấu phẩy
+GOC = "https://ngiahy.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ba2-gop-y"
+database_id = "điền mã in ra sau lệnh: wrangler d1 create ba2-gop-y"

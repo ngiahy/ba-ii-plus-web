@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="%CSP%">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BA II Plus trên web: bấm máy từng phím cho CFA Level I</title>
+<meta name="description" content="Máy tính BA II Plus giả lập, bấm ngay trên web, kèm %TONG% dạng bài tính CFA Level I chỉ từng phím. Miễn phí, không cần đăng nhập.">
+<link rel="canonical" href="%TRANG%">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="BA II Plus trên web: bấm máy từng phím cho CFA Level I">
+<meta property="og:description" content="Máy tính BA II Plus giả lập, kèm %TONG% dạng bài chỉ từng phím. Miễn phí, không cần đăng nhập.">
+<meta property="og:url" content="%TRANG%">
+<meta property="og:image" content="%TRANG%bia.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2324272b'/%3E%3Crect x='5' y='5' width='22' height='8' rx='2' fill='%23bfcbaf'/%3E%3Crect x='5' y='17' width='10' height='10' rx='2.5' fill='%23ffc62f'/%3E%3Crect x='17' y='17' width='10' height='10' rx='2.5' fill='%23565c66'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="bieu-tuong.png">
+<meta name="referrer" content="no-referrer">
+<style>/*CSS*/</style>
+</head>
+<body data-xem="may">
+<div class="trang">
+  <section class="ban" id="may" aria-label="Máy tính">
+    <div class="ban-in">
+      <div class="bai" id="bai"></div>
+      <div class="than">
+        <p class="hieu" id="hieu" role="status"></p>
+        <div class="lcd"><div class="den" id="den"></div><div class="dong"><span id="nhan"></span><span id="so"></span></div><output class="an" id="doc"></output></div>
+        <div class="phims" id="phims"></div>
+      </div>
+      <details class="tat"><summary>Bấm bằng bàn phím máy tính</summary><dl id="tat"></dl></details>
+    </div>
+  </section>
+  <div class="cot" id="cot">
+    <header class="mo">
+      <h1>Máy BA II Plus, bấm ngay trên web</h1>
+      <p id="gioi"></p>
+      <p class="kho">Mã nguồn mở trên <a href="%KHO%" target="_blank" rel="noopener">GitHub</a>. Thấy hữu ích thì cho một ⭐.</p>
+      <div class="mo-nut"><button type="button" class="nut phu" data-gop="">Góp ý</button><a class="nut phu" href="%KHO%" target="_blank" rel="noopener">⭐ Cho sao trên GitHub</a></div>
+    </header>
+    <div class="tim"><input id="tim" type="search" placeholder="Tìm dạng bài: YTM, EPS, WACC, forward rate…" aria-label="Tìm dạng bài" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <nav id="nav" aria-label="Chọn môn"></nav></div>
+    <main id="chinh"></main>
+    <footer>
+      <p>Đề mẫu và con số trong trang là tự đặt. Số viết kiểu Mỹ như trên máy và trong đề thi: 1,234.56.</p>
+      <p>Miễn phí, mã nguồn mở. Nội dung và mã soạn có dùng AI. Mọi chuỗi phím đã chạy trên máy giả lập viết theo sách hướng dẫn của hãng, ở cả hai kiểu tính Chn và AOS, rồi so với công thức; vẫn có thể còn chỗ sai. Máy giả lập không thay được máy thật trong phòng thi.</p>
+      <!--CO-GOP--><p>Riêng tư: không cookie, không theo dõi. Môn đang xem và nháp góp ý chỉ nằm trong trình duyệt của bạn. Trang chỉ gửi đi một thứ, khi bạn bấm «Gửi góp ý»: nội dung bạn ghi, tên bài, trạng thái máy nếu bạn để chọn. Không lưu địa chỉ IP. Trang đặt trên GitHub Pages, nơi nhận góp ý đặt trên Cloudflare: hai bên đó có nhật ký truy cập theo chính sách của họ.</p><!--KHONG-GOP--><p>Riêng tư: không cookie, không theo dõi, không gửi dữ liệu nào đi. Môn đang xem chỉ nằm trong trình duyệt của bạn. Trang đặt trên GitHub Pages: GitHub có nhật ký truy cập theo chính sách của họ.</p><!--HET-->
+      <p lang="en">BA II Plus is a trademark of Texas Instruments Incorporated. CFA® and Chartered Financial Analyst® are registered trademarks owned by CFA Institute. This page is not affiliated with, sponsored by or approved by Texas Instruments or CFA Institute, and CFA Institute does not endorse, promote or warrant the accuracy or quality of its content.</p>
+    </footer>
+  </div>
+</div>
+<nav class="duoi" aria-label="Chuyển phần"><button type="button" data-xem="may">Máy tính</button><button type="button" data-xem="cot">Hướng dẫn</button><button type="button" data-gop="">Góp ý</button></nav>
+<dialog id="gop" aria-labelledby="gop-t"><form method="dialog" id="gop-f">
+  <div class="gop-dau"><h2 id="gop-t">Góp ý</h2><button class="dong-x" value="dong" aria-label="Đóng">Đóng</button></div>
+  <fieldset><legend>Bạn muốn báo gì?</legend><div class="loai" id="gop-loai"></div></fieldset>
+  <p class="gop-bai" id="gop-bai" hidden></p>
+  <label for="gop-nd">Nội dung</label>
+  <textarea id="gop-nd" rows="5" maxlength="1000"></textarea>
+  <p class="dem" id="gop-dem"></p>
+  <label class="o-chon"><input type="checkbox" id="gop-may" checked><span>Kèm trạng thái máy, để người sửa bấm lại được<small id="gop-tt"></small></span></label>
+  <p class="bay" aria-hidden="true"><label>Để trống ô này <input id="gop-web" type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
+  <p class="gop-luu">Gửi thẳng cho người làm trang, không cần đăng nhập. Đừng ghi họ tên, số điện thoại, email hay mã thí sinh.</p>
+  <div class="gop-cuoi"><p class="gop-bao" id="gop-bao" role="status"></p><div class="gop-nut"><button class="nut" id="gop-gui" value="gui">Gửi góp ý</button><a class="nut" id="gop-chinh" href="%TRANG%#gop-y" target="_blank" rel="noopener" hidden>Góp ý ở trang chính</a><button type="button" class="nut phu" id="gop-chep" hidden>Chép nội dung</button></div></div>
+  <div class="gop-xong" id="gop-xong" tabindex="-1"><p><b>Đã gửi. Cảm ơn bạn!</b></p><p>Góp ý được đọc và dùng để sửa trang. Thấy trang hữu ích thì cho một ⭐ để người khác dễ tìm thấy hơn.</p><div class="gop-nut"><a class="nut" href="%KHO%" target="_blank" rel="noopener">⭐ Cho sao trên GitHub</a><button type="button" class="nut phu" id="gop-nua">Góp ý tiếp</button></div></div>
+</form></dialog>
+<script type="application/json" id="du-lieu">/*DATA*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

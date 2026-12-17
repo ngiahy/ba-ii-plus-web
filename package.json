@@ -1,0 +1,19 @@
+{
+  "name": "ba-ii-plus-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Máy tính tài chính BA II Plus giả lập, bấm ngay trên web, kèm hướng dẫn từng phím cho các dạng bài CFA Level I",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node dung.mjs",
+    "test": "node test/may.mjs && node test/doi-chieu.mjs && node test/bai.mjs && node test/web.mjs && node test/gop-y.mjs && node test/trang.mjs",
+    "test:trinh-duyet": "node test/trinh-duyet.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
